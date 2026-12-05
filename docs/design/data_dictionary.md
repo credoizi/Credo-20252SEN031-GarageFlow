@@ -1,6 +1,3 @@
-# Data Dictionary – GarageFlow (Phase II)
-
-GarageFlow – Vehicle Repair Management System · Bizimana Credo · 20252SEN031
 
 6 tables. **Required** = must have a value. **Unique** = no two rows can have the same value (for a two-column key, the pair is unique). Data types are added in Phase IV.
 
