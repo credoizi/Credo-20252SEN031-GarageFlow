@@ -1,10 +1,8 @@
 # Phase II – Normalization (UNF → 1NF → 2NF → 3NF)
 
-GarageFlow – Vehicle Repair Management System · Bizimana Credo · 20252SEN031
 
-**In one minute (say this in class):** the raw data is two flat files. I joined them into one wide record per fault event (UNF). I put the tool list into rows (1NF), moved columns that depend on only part of the key (2NF), and moved columns that depend on other non-key columns into their own tables (3NF). The result is **6 tables**. Joining them back gives exactly the original 29,431 events with every kept field identical to the raw file.
+The raw data is two flat files. I joined them into one wide record per fault event (UNF). I put the tool list into rows (1NF), moved columns that depend on only part of the key (2NF), and moved columns that depend on other non-key columns into their own tables (3NF). The result is **6 tables**. Joining them back gives exactly the original 29,431 events with every kept field identical to the raw file.
 
-All rows below are **real rows** from `data/raw/`. The raw files are in Chinese; the text values below are translated into English. The raw files are not changed.
 
 ## Starting point
 
