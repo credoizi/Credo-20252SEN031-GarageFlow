@@ -1,4 +1,4 @@
-# GarageFlow Phase II — Normalization (English examples)
+# GarageFlow Phase II — Normalization 
 
 ## 1. Understand the source data (UNF)
 
