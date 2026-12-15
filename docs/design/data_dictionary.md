@@ -1,6 +1,6 @@
 # GarageFlow Phase II — Logical Data Dictionary
 
-This dictionary describes the proposed **3NF (Third Normal Form)** , `data/processed/fault_events_english.csv`.
+This dictionary describes the proposed **3NF (Third Normal Form)** .
 
 
 **Important:** This is a logical data dictionary. Oracle data types, column sizes, and implementation details will be selected in Phase IV.
