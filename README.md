@@ -1,14 +1,12 @@
 # GarageFlow - Vehicle Repair Management System
 
 **Student:** Bizimana Credo  
-**Student ID:** 20252SEN031  
+**ID:** 20252SEN031  
 **Group:** I  
 **Course:** INSY 8311 - Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
-**PDB:** I_20252SEN031_CREDO_GF_DB  
-**Schema:** CREDO_ADMIN  
+
 **Database:** Oracle Database 21c, SQL Developer and SQL*Plus  
-**Repository:** https://github.com/credoizi/Credo-20252SEN031-GarageFlow
 
 ## 1. Problem and objectives
 
@@ -58,9 +56,7 @@ The implemented core has VEHICLE_MODEL, VEHICLE, FAULT_TYPE, FAULT_EVENT, TOOL a
 - [Data dictionary](docs/design/data_dictionary.md)
 - [Editable ERD](docs/design/erd.drawio)
 
-## 5. How to run
 
-The commands below are for a **new installation**, using Oracle 21c on Windows. Do not recreate your working PDB, reimport data or rerun one-time DDL on an already-installed database. Run all saved SQL scripts in SQL Developer with F5 unless otherwise specified. A local copy of the complete repository is required for relative script paths. Check each result before proceeding.
 
 ### Phase III - database setup
 
@@ -95,7 +91,7 @@ The commands below are for a **new installation**, using Oracle 21c on Windows. 
 17. Run tests/phase7/01_live_demo.sql in a new owner session. The allowed weekend is simulated only for this controlled test; the denied weekday attempt is logged. The procedure changes disposable transaction state and the script rolls it back. Compare your output with the [Phase VII evidence](screenshots/phase_7/).
 18. Open the innovation, show its real data, and attempt an update on a prohibited date. Review the owner audit log. Open the [final presentation](docs/presentation/I_20252SEN031_Credo_GarageFlow_presentation.pptx) and [data pipeline](docs/pipeline/data_pipeline.png).
 
-## 6. PL/SQL, triggers and security
+## 5. PL/SQL, triggers and security
 
 | Object | Purpose |
 |---|---|
@@ -114,7 +110,7 @@ The commands below are for a **new installation**, using Oracle 21c on Windows. 
 
 Employee and viewer roles cannot edit the audit log or calendar or use the owner-only date simulation. An autonomous transaction preserves the audit record even if a business update rolls back. See [Phase VI README](README_PHASE_VI.md), including its test instructions, and [actual results](tests/phase6/actual_results.txt).
 
-## 7. Innovation
+## 6. Innovation
 
 **Option:** User interface. The Phase 0 proposal named APEX; the prepared Phase VII implementation instead uses Windows PowerShell 5.1, WinForms and SQL*Plus 21c (already available on the Oracle PC), avoiding APEX setup and the earlier Python installation problem.
 
@@ -129,7 +125,7 @@ The GarageFlow dashboard provides a live overview, vehicle management and fault-
 - [Employee audit log](innovation/screenshots/03_app_audit.png)
 - [Privilege test](screenshots/phase_7/04_privileges.png)
 
-## 8. Data pipeline
+## 7. Data pipeline
 
 Raw CSV files → dataset quality checks and 3NF design → Oracle PDB and tablespaces → English working CSV, staging, cleaning and loading → PL/SQL and window queries → triggers, roles and audit log → live desktop app → fault history, reports and management decisions.
 
@@ -137,17 +133,17 @@ Raw CSV files → dataset quality checks and 3NF design → Oracle PDB and table
 
 [Editable diagrams.net pipeline](docs/pipeline/data_pipeline.drawio) · [Exported diagram](docs/pipeline/data_pipeline.png). The pipeline has eight stages and belongs on slide 9. The source stage covers Phases 0 and II.
 
-## 9. Challenges and future work
+## 8. Challenges and future work
 
 **Challenges:** The source contained Chinese labels, repeated information, multi-value tool fields and different vehicle ID formats. English translation, staging checks, and six normalized business tables helped organize them. During database setup the CDB ARCHIVELOG command failed within the PDB; switching to CDB$ROOT resolved it. Existing role names and self-grant errors in Phase VI required SYSDBA verification. Python was missing on Windows, so TKPROF was run manually through Command Prompt to produce both real trace reports.
 
 **Future work:** Add customers, work orders, mechanic assignments, spare-parts inventory, billing and payments as a separate extension. Add routine official holiday-calendar updates, stronger credential handling for deployed clients and comparable repeated performance tests. A web application can follow after the desktop app has been demonstrated.
 
-## 10. Final presentation
+## 9. Final presentation
 
 [Final PowerPoint presentation](docs/presentation/I_20252SEN031_Credo_GarageFlow_presentation.pptx). The earlier proposal is retained for reference. Email the final .pptx and GitHub link to eric.maniraguha@auca.ac.rw before the exam. Show the application live rather than a static picture. The final rehearsal includes the PDB name, procedure and function, denied action with audit log, role and SQL injection tests, innovation and your data pipeline.
 
-## 11. References (APA)
+## 10. References (APA)
 
 Zheng, Y.-J. (2026). *Chinese Vehicle Fleet Fault Association Dataset* (Version 1) [Data set]. Mendeley Data. https://doi.org/10.17632/r98g7g6k5t.1
 
@@ -159,17 +155,3 @@ Oracle. (2021). *Oracle Database security guide, 21c*. https://docs.oracle.com/e
 
 Republic of Rwanda. (2017). *Presidential Order No. 54 of 2017 determining official public holidays*. Official Gazette No. 11. https://rwandalii.org/akn/rw/act/po/2017/54/eng%402017-03-13
 
-## 12. Defence checklist
-
-- [x] Oracle database scripts, six-table design, PL/SQL, triggers, security and TKPROF output.
-- [x] Live desktop app and screenshots of fault history and a denied update.
-- [x] Editable pipeline, exported PNG and PowerPoint uploaded.
-- [ ] Confirm the Phase I published diagram opens publicly and contains swimlanes; use the same diagram on slide 5.
-- [x] Source-stage label corrected to Phases 0 and II in the standalone pipeline.
-- [x] [Phase VII screenshots](screenshots/phase_7/) and [employee audit evidence](innovation/screenshots/03_app_audit.png) uploaded.
-- [ ] Show the viewer username and PDB name alongside the permission test during the defence.
-- [ ] Rehearse the live defence and submit the final presentation to the instructor.
-
-The English working CSV is kept locally; a fresh installation requires that file.
-
-Never publish database passwords. The previous PDB setup script contained a literal password, so rotate any still-active exposed credential locally and avoid reusing it. Removing it from the latest file does not remove Git history.
