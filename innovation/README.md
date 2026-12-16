@@ -10,7 +10,7 @@ The upgraded Windows desktop interface connects to the existing Oracle PDB as th
 2. Open `02_grant_dashboard_access.sql` and run it with **F5**. It grants the employee role EXECUTE on four already-existing routines. Existing Phase VI users, DML grants, procedures and triggers must already be installed. Do not rerun the database creation or role-creation scripts.
 3. Keep the following files in the same folder: `GarageFlow_Dashboard.ps1`, `START_DASHBOARD.bat`. Double-click **START_DASHBOARD.bat**. In CMD, `where sqlplus` should show your Oracle SQL*Plus executable. Requires Windows PowerShell 5.1, .NET Framework WinForms and SQL*Plus 21c (CSV output support).
 4. Enter the existing GF_EMP_TEST password locally, leave localhost/1521 if those are your normal connection details, then click **Connect**. The app validates the Oracle session user and PDB before accessing records.
-5. Keep **Save permanently** unchecked for demonstrations. The original `../START_GARAGEFLOW.bat` remains available as a working fallback.
+5. Keep **Save permanently** unchecked for demonstrations.
 
 If your password includes characters unsupported by the launcher, ask the database administrator to set a compatible strong password locally. Do not share or store it in Git.
 
@@ -33,7 +33,7 @@ If your password includes characters unsupported by the launcher, ask the databa
 
 ## Quick demonstration test
 
-The original fault-history interface has already been tested on Credo's Oracle PC. This upgraded dashboard needs a new Windows/Oracle live test before it replaces that evidence.
+The upgraded dashboard has been connected to the live GarageFlow PDB on Credo's Oracle PC. The overview displays 936 vehicles, 29,431 fault events, 4,992 high-severity events and 19 vehicle models. A vehicle deletion was denied by the weekday trigger and recorded in the audit log.
 
 | Test | What to verify |
 |---|---|
@@ -45,4 +45,12 @@ The original fault-history interface has already been tested on Credo's Oracle P
 | Delete event or vehicle | Use rehearsal mode. Oracle denies on prohibited dates; FK also prevents a vehicle deletion while it has fault history. Verify unchanged data. |
 | Audit | As CREDO_ADMIN, query GF_AUDIT_LOG and show the employee's actual attempts. |
 
-For the defence, show live records, demonstrate an attempted write, and show how PL/SQL and the audit table enforce security. A denial is expected on a prohibited day. Do not switch the database clock or grant the date-test package to the app. The existing interface remains the fallback until these tests pass.
+For the defence, show live records, demonstrate an attempted write, and show how PL/SQL and the audit table enforce security. A denial is expected on a prohibited day. Do not switch the database clock or grant the date-test package to the app. Use the following evidence when preparing for the live demonstration.
+
+## Demonstration evidence
+
+- [Live dashboard](../screenshots/phase_7/01_live_dashboard.png)
+- [Procedure, function and rollback test](../screenshots/phase_7/02_procedure_function.png)
+- [Denied operations](../screenshots/phase_7/03_denied_and_audit.png)
+- [Employee audit log](screenshots/03_app_audit.png)
+- [Privilege test](../screenshots/phase_7/04_privileges.png)

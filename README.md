@@ -87,12 +87,12 @@ The commands below are for a **new installation**, using Oracle 21c on Windows. 
 12. Run plsql/triggers/00_preflight.sql, then 00_install_phase6.sql, or 00_install_all_in_one.sql. Verify 10 valid objects and six enabled triggers. Complete tests/phase6/00_capture_owner_tests.sql (or individual owner test scripts) and audit/holiday queries in queries/phase6/.
 13. As SYSDBA from CDB$ROOT run security/phase6/01_sys_create_roles_users.sql once. If the accounts and roles exist, run 01b_sys_verify_and_grant.sql instead. Reconnect owner and run 02_owner_grant_privileges.sql. As SYSDBA, run 03_sys_native_audit.sql once.
 14. Use separate GF_EMP_TEST and GF_VIEW_TEST PDB connections to execute security/phase6/04_employee_test.sql and 05_viewer_test.sql. Expected permission errors are evidence. As owner review queries/phase6/01_audit_log.sql; as SYSDBA run 03_native_audit_sys.sql from root.
-15. Use trace/00_trace_and_format.sql in SQL*Plus on the Oracle host, or run trace/01_transaction_A.sql and 02_transaction_B.sql in fresh owner sessions and format the .trc files with TKPROF. See the [trace scripts and output](trace/), [measured comparison](trace/comparison.md) and [Phase VI report](docs/phase6_report.pdf). The actual reports are present in trace/. The Phase VI screenshots are in [screenshots/phase_6/](screenshots/phase_6/); the report embeds seven authentic screenshots. The rule/audit test summary and SQL injection passed, but the viewer screenshot shows CREDO_ADMIN and must be retaken on GF_VIEW_TEST. The application evidence now shows the employee connection and a genuine denied update. Capture the corresponding audit row and retake the viewer permission test.
+15. Use trace/00_trace_and_format.sql in SQL*Plus on the Oracle host, or run trace/01_transaction_A.sql and 02_transaction_B.sql in fresh owner sessions and format the .trc files with TKPROF. See the [trace scripts and output](trace/), [measured comparison](trace/comparison.md) and [Phase VI report](docs/phase6_report.pdf). The actual reports are present in trace/. The Phase VI screenshots are in [screenshots/phase_6/](screenshots/phase_6/); the report embeds seven authentic screenshots. The rule/audit test summary and SQL injection passed. The Phase VII [privilege test](screenshots/phase_7/04_privileges.png) shows ORA-01031 (insufficient privileges); show GF_VIEW_TEST and the PDB name during the live defence because they are cropped out of that screenshot. The [employee audit evidence](innovation/screenshots/03_app_audit.png) shows both a denied vehicle DELETE and a denied fault-event UPDATE.
 
 ### Phase VII - innovation and defence
 
-16. Open innovation/01_grant_app_access.sql as CREDO_ADMIN and execute it. Double-click innovation/START_GARAGEFLOW.bat on Windows. Follow the [innovation instructions](innovation/README.md). Use GF_EMP_TEST and the real PDB password entered locally.
-17. Run tests/phase7/01_live_demo.sql in a new owner session. The allowed weekend is simulated only for this controlled test; the denied weekday attempt is logged. The procedure changes disposable transaction state and the script rolls it back. Confirm actual results and follow the [final evidence checklist](screenshots/phase7/README.md).
+16. Open [02_grant_dashboard_access.sql](innovation/02_grant_dashboard_access.sql) as CREDO_ADMIN and execute it. Double-click [START_DASHBOARD.bat](innovation/START_DASHBOARD.bat) on Windows. Follow the [innovation instructions](innovation/README.md). Use the existing GF_EMP_TEST account and enter its password locally.
+17. Run tests/phase7/01_live_demo.sql in a new owner session. The allowed weekend is simulated only for this controlled test; the denied weekday attempt is logged. The procedure changes disposable transaction state and the script rolls it back. Compare your output with the [Phase VII evidence](screenshots/phase_7/).
 18. Open the innovation, show its real data, and attempt an update on a prohibited date. Review the owner audit log. Open the [final presentation](docs/presentation/I_20252SEN031_Credo_GarageFlow_presentation.pptx) and [data pipeline](docs/pipeline/data_pipeline.png).
 
 ## 6. PL/SQL, triggers and security
@@ -118,12 +118,16 @@ Employee and viewer roles cannot edit the audit log or calendar or use the owner
 
 **Option:** User interface. The Phase 0 proposal named APEX; the prepared Phase VII implementation instead uses Windows PowerShell 5.1, WinForms and SQL*Plus 21c (already available on the Oracle PC), avoiding APEX setup and the earlier Python installation problem.
 
-An employee can retrieve actual fault history, filter by vehicle ID, call the fault count function and request a severity correction. The interface connects to the real PDB as GF_EMP_TEST with restricted grants; it does not bypass database triggers or store passwords. The two application EXECUTE grants were confirmed in SQL Developer. The application screenshots show actual fault records retrieved as GF_EMP_TEST and a severity update rejected by Oracle (ORA-20029 wrapping ORA-20101). The corresponding audit row is still to be captured.
+The GarageFlow dashboard provides a live overview, vehicle management and fault-event management. An employee can retrieve fault history, count a vehicle's faults, register vehicles, record faults and request updates or deletions. The interface connects to the real PDB as GF_EMP_TEST with restricted grants; it does not bypass database triggers or store passwords. The live dashboard displays 936 vehicles, 29,431 fault events, 4,992 high-severity events and 19 vehicle models. The application and audit screenshots confirm denied weekday modifications. The controlled owner rehearsal verifies a successful severity update on a simulated non-holiday weekend and rollback, preserving business data.
 
 - [Innovation source and connection guide](innovation/README.md)
 - [Live fault history](innovation/screenshots/01_live_fault_history.png)
 - [Denied update](innovation/screenshots/02_denied_update.png)
-- [Upgraded CRUD dashboard (optional extension)](innovation/dashboard/README.md) — live overview, vehicle registration/update/deletion and fault record management; new local Windows/Oracle validation required. The original demonstrated app remains available.
+- [Live dashboard](screenshots/phase_7/01_live_dashboard.png)
+- [Procedure and function test](screenshots/phase_7/02_procedure_function.png)
+- [Denied operations](screenshots/phase_7/03_denied_and_audit.png)
+- [Employee audit log](innovation/screenshots/03_app_audit.png)
+- [Privilege test](screenshots/phase_7/04_privileges.png)
 
 ## 8. Data pipeline
 
@@ -161,8 +165,9 @@ Republic of Rwanda. (2017). *Presidential Order No. 54 of 2017 determining offic
 - [x] Live desktop app and screenshots of fault history and a denied update.
 - [x] Editable pipeline, exported PNG and PowerPoint uploaded.
 - [ ] Confirm the Phase I published diagram opens publicly and contains swimlanes; use the same diagram on slide 5.
-- [ ] Check the source-stage label in the pipeline (Phases 0 and II) and slide 9.
-- [ ] Capture the final audit, viewer and live-demo results using the [evidence checklist](screenshots/phase7/README.md).
+- [x] Source-stage label corrected to Phases 0 and II in the standalone pipeline.
+- [x] [Phase VII screenshots](screenshots/phase_7/) and [employee audit evidence](innovation/screenshots/03_app_audit.png) uploaded.
+- [ ] Show the viewer username and PDB name alongside the permission test during the defence.
 - [ ] Rehearse the live defence and submit the final presentation to the instructor.
 
 The English working CSV is kept locally; a fresh installation requires that file.
