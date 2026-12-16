@@ -20,10 +20,10 @@ A Windows desktop form lets an employee view the latest 50 fault events, filter 
 
 The app is a client of the existing employee account, not an owner/SYS account. Phase VI grants limit the employee. The two additional EXECUTE grants expose the existing function and procedure only. SQL statements use fixed query templates and bind variables, with strict character/length validation before assigning input to those binds. Each session validates its user and PDB. Changes pass through PR_UPDATE_FAULT_SEVERITY and the existing FAULT_EVENT trigger. Credentials are kept in memory during the running app and sent to SQL*Plus via redirected standard input, never written to a config file or passed in process arguments. Use this on the local educational Oracle PC, not a public network without secured Oracle transport.
 
-## Evidence to capture on your Oracle PC
+## Evidence
 
-- `screenshots/01_live_fault_history.png` — actual result showing PDB and employee username.
-- `screenshots/02_denied_update.png` — real Oracle denial on a weekday/holiday.
-- `screenshots/03_app_audit.png` — corresponding owner audit log output.
+- [Live fault history](screenshots/01_live_fault_history.png) — actual fault records retrieved from the GarageFlow PDB as GF_EMP_TEST.
+- [Denied update](screenshots/02_denied_update.png) — Oracle rejects a severity update to EVT_000000 on a weekday; ORA-20029 wraps ORA-20101.
+- The matching GF_AUDIT_LOG row still needs to be captured as `screenshots/03_app_audit.png` using the [Phase VII evidence checklist](../screenshots/phase7/README.md).
 
-The application grants were successfully executed in the student's PDB. The student reported that the application opened, retrieved fault history and completed the denied-update test. The actual screenshots and audit output are still required to independently verify these results.
+The two application EXECUTE grants, live fault retrieval and weekday denial have been demonstrated. Review the actual owner audit record before the defence.

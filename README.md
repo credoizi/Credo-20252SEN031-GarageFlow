@@ -38,7 +38,7 @@ The Chinese Vehicle Fleet Fault Association Dataset (Zheng, 2026), published on 
 Source: https://doi.org/10.17632/r98g7g6k5t.1  
 Licence: CC BY 4.0.
 
-Read the [dataset card](data/dataset_card.md), [research log](docs/research/research_log.md), and [proposal](docs/proposal/GarageFlow_Proposal.pdf). The original CSVs are preserved. The exact English working CSV used for Phase IV is on the student's PC; it has not been supplied in this revision. To reproduce the load, place it at data/processed/fault_events_english.csv. The counts above refer to source files, not verified live table counts.
+Read the [dataset card](data/dataset_card.md), [research log](docs/research/research_log.md), and [proposal](docs/proposal/GarageFlow_Proposal.pdf). The original CSVs are preserved. The English working CSV used in Phase IV is kept locally rather than in this repository. To reproduce the load, obtain that translated file and place it at `data/processed/fault_events_english.csv`. The counts above refer to source files, not verified live table counts.
 
 ## 3. Business process (Phase I)
 
@@ -87,13 +87,13 @@ The commands below are for a **new installation**, using Oracle 21c on Windows. 
 12. Run plsql/triggers/00_preflight.sql, then 00_install_phase6.sql, or 00_install_all_in_one.sql. Verify 10 valid objects and six enabled triggers. Complete tests/phase6/00_capture_owner_tests.sql (or individual owner test scripts) and audit/holiday queries in queries/phase6/.
 13. As SYSDBA from CDB$ROOT run security/phase6/01_sys_create_roles_users.sql once. If the accounts and roles exist, run 01b_sys_verify_and_grant.sql instead. Reconnect owner and run 02_owner_grant_privileges.sql. As SYSDBA, run 03_sys_native_audit.sql once.
 14. Use separate GF_EMP_TEST and GF_VIEW_TEST PDB connections to execute security/phase6/04_employee_test.sql and 05_viewer_test.sql. Expected permission errors are evidence. As owner review queries/phase6/01_audit_log.sql; as SYSDBA run 03_native_audit_sys.sql from root.
-15. Use trace/00_trace_and_format.sql in SQL*Plus on the Oracle host, or run trace/01_transaction_A.sql and 02_transaction_B.sql in fresh owner sessions and format the .trc files with TKPROF. See [trace README](trace/README.md), [measured comparison](trace/comparison.md) and [Phase VI report](docs/phase6_report.pdf). The actual reports are present in trace/. The Phase VI screenshots are in [screenshots/phase_6/](screenshots/phase_6/); the report embeds seven authentic screenshots. The rule/audit test summary and SQL injection passed, but the viewer screenshot shows CREDO_ADMIN and must be retaken on GF_VIEW_TEST. Retake the employee privilege test and capture detailed audit rows as well.
+15. Use trace/00_trace_and_format.sql in SQL*Plus on the Oracle host, or run trace/01_transaction_A.sql and 02_transaction_B.sql in fresh owner sessions and format the .trc files with TKPROF. See the [trace scripts and output](trace/), [measured comparison](trace/comparison.md) and [Phase VI report](docs/phase6_report.pdf). The actual reports are present in trace/. The Phase VI screenshots are in [screenshots/phase_6/](screenshots/phase_6/); the report embeds seven authentic screenshots. The rule/audit test summary and SQL injection passed, but the viewer screenshot shows CREDO_ADMIN and must be retaken on GF_VIEW_TEST. The application evidence now shows the employee connection and a genuine denied update. Capture the corresponding audit row and retake the viewer permission test.
 
 ### Phase VII - innovation and defence
 
 16. Open innovation/01_grant_app_access.sql as CREDO_ADMIN and execute it. Double-click innovation/START_GARAGEFLOW.bat on Windows. Follow the [innovation instructions](innovation/README.md). Use GF_EMP_TEST and the real PDB password entered locally.
-17. Run tests/phase7/01_live_demo.sql in a new owner session. The allowed weekend is simulated only for this controlled test; the denied weekday attempt is logged. The procedure changes disposable transaction state and the script rolls it back. Confirm actual results and capture screenshots in screenshots/phase7/.
-18. Open the innovation, show its real data, and attempt an update on a prohibited date. Review the owner audit log. Complete the final presentation and manually drawn pipeline as explained below.
+17. Run tests/phase7/01_live_demo.sql in a new owner session. The allowed weekend is simulated only for this controlled test; the denied weekday attempt is logged. The procedure changes disposable transaction state and the script rolls it back. Confirm actual results and follow the [final evidence checklist](screenshots/phase7/README.md).
+18. Open the innovation, show its real data, and attempt an update on a prohibited date. Review the owner audit log. Open the [final presentation](docs/presentation/I_20252SEN031_Credo_GarageFlow_presentation.pptx) and [data pipeline](docs/pipeline/data_pipeline.png).
 
 ## 6. PL/SQL, triggers and security
 
@@ -118,15 +118,19 @@ Employee and viewer roles cannot edit the audit log or calendar or use the owner
 
 **Option:** User interface. The Phase 0 proposal named APEX; the prepared Phase VII implementation instead uses Windows PowerShell 5.1, WinForms and SQL*Plus 21c (already available on the Oracle PC), avoiding APEX setup and the earlier Python installation problem.
 
-An employee can retrieve actual fault history, filter by vehicle ID, call the fault count function and request a severity correction. The interface connects to the real PDB as GF_EMP_TEST with restricted grants; it does not bypass database triggers or store passwords. The two application EXECUTE grants were confirmed in SQL Developer. The student reported successful local access to fault history and completion of the denied-update test. The corresponding screenshots must be added to the repository as evidence.
+An employee can retrieve actual fault history, filter by vehicle ID, call the fault count function and request a severity correction. The interface connects to the real PDB as GF_EMP_TEST with restricted grants; it does not bypass database triggers or store passwords. The two application EXECUTE grants were confirmed in SQL Developer. The application screenshots show actual fault records retrieved as GF_EMP_TEST and a severity update rejected by Oracle (ORA-20029 wrapping ORA-20101). The corresponding audit row is still to be captured.
 
-[Innovation source and connection guide](innovation/README.md)
+- [Innovation source and connection guide](innovation/README.md)
+- [Live fault history](innovation/screenshots/01_live_fault_history.png)
+- [Denied update](innovation/screenshots/02_denied_update.png)
 
 ## 8. Data pipeline
 
 Raw CSV files → dataset quality checks and 3NF design → Oracle PDB and tablespaces → English working CSV, staging, cleaning and loading → PL/SQL and window queries → triggers, roles and audit log → live desktop app → fault history, reports and management decisions.
 
-[Drawing guide](docs/pipeline/DRAW_IT_YOURSELF.md). The student must draw and export the required diagram to `docs/pipeline/data_pipeline.png` and insert it on presentation slide 9. The image link should be added here once that actual diagram exists.
+![GarageFlow data pipeline](docs/pipeline/data_pipeline.png)
+
+[Editable diagrams.net pipeline](docs/pipeline/data_pipeline.drawio) · [Exported diagram](docs/pipeline/data_pipeline.png). The pipeline has eight stages and belongs on slide 9. The source stage covers Phases 0 and II.
 
 ## 9. Challenges and future work
 
@@ -136,7 +140,7 @@ Raw CSV files → dataset quality checks and 3NF design → Oracle PDB and table
 
 ## 10. Final presentation
 
-[Presentation instructions](docs/presentation/README.md). The earlier proposal presentation is retained for reference. Export the final 10-slide deck using the required filename and put it in docs/presentation/. Email the final .pptx and GitHub link to eric.maniraguha@auca.ac.rw before the exam. Show the application live rather than a static picture. The final rehearsal includes the PDB name, procedure and function, denied action with audit log, role and SQL injection tests, innovation and your data pipeline.
+[Final PowerPoint presentation](docs/presentation/I_20252SEN031_Credo_GarageFlow_presentation.pptx). The earlier proposal is retained for reference. Email the final .pptx and GitHub link to eric.maniraguha@auca.ac.rw before the exam. Show the application live rather than a static picture. The final rehearsal includes the PDB name, procedure and function, denied action with audit log, role and SQL injection tests, innovation and your data pipeline.
 
 ## 11. References (APA)
 
@@ -150,8 +154,16 @@ Oracle. (2021). *Oracle Database security guide, 21c*. https://docs.oracle.com/e
 
 Republic of Rwanda. (2017). *Presidential Order No. 54 of 2017 determining official public holidays*. Official Gazette No. 11. https://rwandalii.org/akn/rw/act/po/2017/54/eng%402017-03-13
 
-## 12. Review status
+## 12. Defence checklist
 
-The raw data, Phase 0–VI code and actual TKPROF files are retained. The final README, corrected six-table ERD and design documentation, safer future PDB setup, app source and defence script are available. The student reported successful local application testing. The actual innovation screenshots, student-drawn pipeline PNG, final exported PowerPoint, correct employee/viewer evidence, and public access to the published Phase I diagram still need repository verification. Keep the exact English working CSV privately if you choose not to publish it; a new load requires that file.
+- [x] Oracle database scripts, six-table design, PL/SQL, triggers, security and TKPROF output.
+- [x] Live desktop app and screenshots of fault history and a denied update.
+- [x] Editable pipeline, exported PNG and PowerPoint uploaded.
+- [ ] Confirm the Phase I published diagram opens publicly and contains swimlanes; use the same diagram on slide 5.
+- [ ] Check the source-stage label in the pipeline (Phases 0 and II) and slide 9.
+- [ ] Capture the final audit, viewer and live-demo results using the [evidence checklist](screenshots/phase7/README.md).
+- [ ] Rehearse the live defence and submit the final presentation to the instructor.
+
+The English working CSV is kept locally; a fresh installation requires that file.
 
 Never publish database passwords. The previous PDB setup script contained a literal password, so rotate any still-active exposed credential locally and avoid reusing it. Removing it from the latest file does not remove Git history.
