@@ -1,100 +1,157 @@
-# GarageFlow: A Vehicle Repair Management System
+# GarageFlow - Vehicle Repair Management System
 
 **Student:** Bizimana Credo  
 **Student ID:** 20252SEN031  
-**Course:** INSY 8311 – Database Development with PL/SQL (Final Exam capstone), Adventist University of Central Africa (AUCA)  
+**Group:** I  
+**Course:** INSY 8311 - Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
+**PDB:** I_20252SEN031_CREDO_GF_DB  
+**Schema:** CREDO_ADMIN  
+**Database:** Oracle Database 21c, SQL Developer and SQL*Plus  
+**Repository:** https://github.com/credoizi/Credo-20252SEN031-GarageFlow
 
----
+## 1. Problem and objectives
 
-## 1. Problem statement
+Small vehicle repair garages often store fault and repair details on paper or in separate spreadsheets. Staff may struggle to retrieve a vehicle's repair history, identify recurring faults and know which tools are needed. Inconsistent data also makes reporting and tracking changes difficult.
 
-Vehicle ownership in Rwanda keeps growing. The National Institute of Statistics of Rwanda (NISR) reports 330,166 registered vehicles as of December 2023, and Rwanda Revenue Authority (RRA) figures reported in January 2026 put the total at 394,157 for 2024/25. More vehicles mean more repair work for garages.
+GarageFlow uses a normalized Oracle database to organize vehicle models, vehicles, fault types, fault events and required tools. Its main objective is to manage fault records and support vehicle diagnosis with reliable data.
 
-Small and medium garages often record repair jobs on paper job cards or in spreadsheets. This makes it hard to trace the repair history of a vehicle, the parts and labour used on a job, and what a customer has paid. Parts run out without warning, and managers cannot easily see which jobs are late or unpaid.
+Specific objectives:
 
-GarageFlow is an Oracle database with PL/SQL that manages the whole repair process in a garage, from the arrival of a vehicle to repair, parts use and payment. Business rules are enforced inside the database, not left to staff memory.
+- Organize the real dataset into six related tables in third normal form.
+- Register vehicles, record faults, correct severity and retrieve fault history through PL/SQL.
+- Analyze frequent faults, trends and severity changes using SQL window functions.
+- Enforce a weekday/holiday rule, audit attempts and restrict access through database roles.
+- Provide a live user interface that calls the existing Oracle code.
 
-## 2. Objectives
+The Phase 0–I plan described a wider garage workflow including billing and repairs. The final implementation focuses on vehicle faults and diagnosis because the real dataset contains those records. Customer, invoice, payment and mechanic tables are future work, not implemented features.
 
-**Main objective:** Design and implement an Oracle PL/SQL database that manages vehicle repair jobs, parts and payments in a garage, using real repair data.
+## 2. Data source
 
-**Specific objectives**
-1. Model the repair process and normalize the selected real-world dataset into well-structured tables in Third Normal Form (3NF).
-2. Store customers, vehicles, job cards, mechanics, services, parts and payments with primary keys, foreign keys and integrity constraints.
-3. Implement PL/SQL procedures, functions, cursors, a package and exception handling to open, update and close repair jobs and to compute costs.
-4. Enforce garage business rules with triggers and keep an audit log of important changes.
-5. Provide an Oracle APEX interface connected to the database so that staff can use the system beyond SQL Developer.
+The Chinese Vehicle Fleet Fault Association Dataset (Zheng, 2026), published on Mendeley Data, provides recorded vehicle and fault data.
 
-## 3. Data source
+| Raw file | Records | Columns |
+|---|---:|---:|
+| data/raw/fault_events.csv | 29,431 | 33 |
+| data/raw/vehicle_fleet.csv | 936 | 20 |
 
-| Item | Detail |
+Source: https://doi.org/10.17632/r98g7g6k5t.1  
+Licence: CC BY 4.0.
+
+Read the [dataset card](data/dataset_card.md), [research log](docs/research/research_log.md), and [proposal](docs/proposal/GarageFlow_Proposal.pdf). The original CSVs are preserved. The exact English working CSV used for Phase IV is on the student's PC; it has not been supplied in this revision. To reproduce the load, place it at data/processed/fault_events_english.csv. The counts above refer to source files, not verified live table counts.
+
+## 3. Business process (Phase I)
+
+Modeling tool: diagrams.net (draw.io). The process begins when a customer brings a vehicle. Reception records the request, the mechanic inspects it and decides if a repair is needed. In the planned wider workflow, the cashier bills completed work and the vehicle is returned. The implemented database focuses on the diagnosis/fault information part.
+
+- [Published diagram link](https://viewer.diagrams.net/?tags=%7B%7D&lightbox=1&highlight=0000ff&edit=_blank&layers=1&nav=1&title=Diagram.drawio&dark=auto#Uhttps%3A%2F%2Fdrive.google.com%2Fuc%3Fid%3D15bb2mImc2i9OmOBuT4_zYs5YPjo2smMc%26export%3Ddownload) (supplied by student; verify public access and that it opens the business process).
+- [Business process PDF](docs/business_process/business_process_diagram.pdf)
+- [Phase I explanation](docs/business_process/business_process_explanation.pdf)
+
+## 4. Database design
+
+![GarageFlow ERD](docs/design/erd.png)
+
+The implemented core has VEHICLE_MODEL, VEHICLE, FAULT_TYPE, FAULT_EVENT, TOOL and FAULT_TYPE_TOOL. STG_FAULT_EVENTS supports loading, and HOLIDAYS and GF_AUDIT_LOG support the Phase VI security rules.
+
+- [Normalization](docs/design/normalization.md)
+- [Data dictionary](docs/design/data_dictionary.md)
+- [Editable ERD](docs/design/erd.drawio)
+
+## 5. How to run
+
+The commands below are for a **new installation**, using Oracle 21c on Windows. Do not recreate your working PDB, reimport data or rerun one-time DDL on an already-installed database. Run all saved SQL scripts in SQL Developer with F5 unless otherwise specified. A local copy of the complete repository is required for relative script paths. Check each result before proceeding.
+
+### Phase III - database setup
+
+1. Start SQL*Plus with `sqlplus / as sysdba` and confirm `SHOW CON_NAME` is CDB$ROOT.
+2. Run [01_create_pdb.sql](database/setup/01_create_pdb.sql) only if the PDB does not exist; choose a strong local password at the hidden prompt. Adjust the Oracle datafile paths to match your installation.
+3. Run [02_create_user.sql](database/setup/02_create_user.sql), then [03_tablespaces.sql](database/setup/03_tablespaces.sql) in the new PDB. These set owner privileges, tablespaces and quotas.
+4. Run [04_archive_log.sql](database/setup/04_archive_log.sql) only if the CDB is not already in ARCHIVELOG mode, from CDB$ROOT as SYSDBA during an approved maintenance period. It restarts the entire CDB. Do not run it within the PDB or unnecessarily.
+5. Run [05_verify.sql](database/setup/05_verify.sql) from CDB$ROOT as SYSDBA. Connect SQL Developer as CREDO_ADMIN with the PDB service, not the CDB root.
+
+### Phase IV - tables and data
+
+6. Run database/ddl/01_create_tables.sql, 02_constraints.sql, 03_indexes.sql and 04_views.sql in order as CREDO_ADMIN. The two junction foreign keys are changed to ON DELETE CASCADE by the second file.
+7. Run database/dml/05_staging_load.sql. In SQL Developer find STG_FAULT_EVENTS under Tables, right-click Import Data, select the actual fault_events_english.csv, use CSV with header and map the 33 columns by name. Check the staging row count is nonzero.
+8. Run database/dml/06_clean.sql, review missing/invalid value queries, then 07_load_tables.sql once. Parent tables load before child tables. Source fault_code is stored as fault_id.
+9. Run database/tests/08_constraint_tests.sql, 09_cascade_tests.sql, 10_validation.sql, and queries/test_queries.sql. Capture actual counts and PDB results before installing calendar triggers.
+
+### Phase V - PL/SQL
+
+10. Run plsql/00_preflight.sql. If successful, open plsql/00_install.sql as a saved file; F5 compiles functions 01–04, procedures 05–08 and package 09–10. If nested @@ paths fail, execute numbered source files individually in order. See [Phase V README](plsql/README.md).
+11. Run tests/00_run_tests.sql or individually tests/01_compile_check.sql, 02_business_tests.sql, 03_transaction_tests.sql. Run plsql/analytics/00_run_analytics.sql or analytics 11–15 individually. Complete ordinary write tests before Phase VI triggers are installed.
+
+### Phase VI - triggers, security and auditing
+
+12. Run plsql/triggers/00_preflight.sql, then 00_install_phase6.sql, or 00_install_all_in_one.sql. Verify 10 valid objects and six enabled triggers. Complete tests/phase6/00_capture_owner_tests.sql (or individual owner test scripts) and audit/holiday queries in queries/phase6/.
+13. As SYSDBA from CDB$ROOT run security/phase6/01_sys_create_roles_users.sql once. If the accounts and roles exist, run 01b_sys_verify_and_grant.sql instead. Reconnect owner and run 02_owner_grant_privileges.sql. As SYSDBA, run 03_sys_native_audit.sql once.
+14. Use separate GF_EMP_TEST and GF_VIEW_TEST PDB connections to execute security/phase6/04_employee_test.sql and 05_viewer_test.sql. Expected permission errors are evidence. As owner review queries/phase6/01_audit_log.sql; as SYSDBA run 03_native_audit_sys.sql from root.
+15. Use trace/00_trace_and_format.sql in SQL*Plus on the Oracle host, or run trace/01_transaction_A.sql and 02_transaction_B.sql in fresh owner sessions and format the .trc files with TKPROF. See [trace README](trace/README.md), [measured comparison](trace/comparison.md) and [Phase VI report](docs/phase6_report.pdf). The actual reports are present in trace/. The Phase VI screenshots are in [screenshots/phase_6/](screenshots/phase_6/); the report embeds seven authentic screenshots. The rule/audit test summary and SQL injection passed, but the viewer screenshot shows CREDO_ADMIN and must be retaken on GF_VIEW_TEST. Retake the employee privilege test and capture detailed audit rows as well.
+
+### Phase VII - innovation and defence
+
+16. Open innovation/01_grant_app_access.sql as CREDO_ADMIN and execute it. Double-click innovation/START_GARAGEFLOW.bat on Windows. Follow the [innovation instructions](innovation/README.md). Use GF_EMP_TEST and the real PDB password entered locally.
+17. Run tests/phase7/01_live_demo.sql in a new owner session. The allowed weekend is simulated only for this controlled test; the denied weekday attempt is logged. The procedure changes disposable transaction state and the script rolls it back. Confirm actual results and capture screenshots in screenshots/phase7/.
+18. Open the innovation, show its real data, and attempt an update on a prohibited date. Review the owner audit log. Complete the final presentation and manually drawn pipeline as explained below.
+
+## 6. PL/SQL, triggers and security
+
+| Object | Purpose |
 |---|---|
-| Dataset | Chinese Vehicle Fleet Fault Association Dataset (Zheng, 2026) |
-| Link | https://data.mendeley.com/datasets/r98g7g6k5t/1 (DOI: 10.17632/r98g7g6k5t.1) |
-| Content | Real-world vehicle fleet maintenance records from repair facilities in China, collected 2020–2023. Files: `vehicle_fleet.csv` (20 fields) and `fault_events.csv` (33 fields), plus annotation files |
-| Licence | CC BY 4.0 (allows educational use with attribution) |
-| Size | *Record counts to be confirmed after download (must be a few hundred records or more)* |
-| Personal data | Vehicle and fault data only; any identifying fields will be removed or anonymized before loading |
+| PR_REGISTER_VEHICLE | Registers a vehicle with an existing model. |
+| PR_RECORD_FAULT | Records a new fault event with valid IDs and severity. |
+| PR_UPDATE_FAULT_SEVERITY | Corrects severity and returns the old value. |
+| PR_REVIEW_FAULTS | Uses an explicit cursor and bulk processing to review high severity faults. |
+| FN_VALID_SEVERITY / FN_FAULT_NAME | Validate the severity range and look up a fault name. |
+| FN_VEHICLE_FAULT_COUNT / FN_VEHICLE_AVG_SEVERITY | Calculate fault count and average severity. |
+| PKG_GARAGEFLOW | Registers a vehicle and its fault as a transaction; caller controls COMMIT. |
+| Analytics | DENSE_RANK, ROW_NUMBER, LAG, SUM OVER and RANK report fault counts and trends. |
+| FN_GF_BLOCK_REASON / PKG_GF_GUARD | Decide whether the date allows DML; maintain an independent audit entry. |
+| Five simple triggers and one compound trigger | Deny weekday/holiday INSERT, UPDATE and DELETE; count fault-event rows per statement. |
+| GF_AUDIT_LOG / HOLIDAYS | Preserve allowed/denied attempts and holiday calendar. |
+| Roles and FN_GF_FAULT_MATCHES | Limit employee/viewer access; static parameterized lookup prevents SQL injection. |
 
-The dataset has vehicles and fault events but no customers, parts stock or payments. These supporting reference data will be added in Phase II so that the database can represent a full garage workflow.
+Employee and viewer roles cannot edit the audit log or calendar or use the owner-only date simulation. An autonomous transaction preserves the audit record even if a business update rolls back. See [Phase VI README](README_PHASE_VI.md), including its test instructions, and [actual results](tests/phase6/actual_results.txt).
 
-## 4. Innovation
+## 7. Innovation
 
-**Option:** User interface  
-**Tool:** Oracle APEX  
-A service clerk registers a vehicle, opens a job card, adds parts and records a payment through an APEX application. The application calls the PL/SQL procedures, while the business rules stay in PL/SQL procedures and triggers. It will be demonstrated live on the Oracle database in Phase VII and documented in an `innovation/` folder.
+**Option:** User interface. The Phase 0 proposal named APEX; the prepared Phase VII implementation instead uses Windows PowerShell 5.1, WinForms and SQL*Plus 21c (already available on the Oracle PC), avoiding APEX setup and the earlier Python installation problem.
 
-## 5. Planned tables (draft, final design in Phase II)
+An employee can retrieve actual fault history, filter by vehicle ID, call the fault count function and request a severity correction. The interface connects to the real PDB as GF_EMP_TEST with restricted grants; it does not bypass database triggers or store passwords. The two application EXECUTE grants were confirmed in SQL Developer. The student reported successful local access to fault history and completion of the denied-update test. The corresponding screenshots must be added to the repository as evidence.
 
-`CUSTOMER`, `VEHICLE`, `MECHANIC`, `SERVICE_TYPE`, `JOB_CARD`, `JOB_SERVICE`, `PART`, `JOB_PART`, `PAYMENT`, `AUDIT_LOG`
+[Innovation source and connection guide](innovation/README.md)
 
-- One customer owns many vehicles; one vehicle has many job cards.
-- One mechanic is assigned to many job cards.
-- A job card includes many services (through `JOB_SERVICE`) and many parts (through `JOB_PART`).
-- A job card receives many payments.
-- `AUDIT_LOG` records changes made to important tables.
+## 8. Data pipeline
 
-## 6. Planned PL/SQL features
+Raw CSV files → dataset quality checks and 3NF design → Oracle PDB and tablespaces → English working CSV, staging, cleaning and loading → PL/SQL and window queries → triggers, roles and audit log → live desktop app → fault history, reports and management decisions.
 
-| Feature | Where it is used |
-|---|---|
-| Procedure `open_job_card` | Creates a job card when a vehicle arrives at the garage |
-| Procedure `add_part_to_job` | Adds a part to a job and reduces stock |
-| Procedure `record_payment` | Records a customer payment against a job card |
-| Procedure `close_job_card` | Closes a job after work is complete and payment is settled |
-| Function `calc_job_total` | Returns labour plus parts cost for a job |
-| Function `next_service_due` | Returns the next service date for a vehicle |
-| Cursors | List jobs open for too many days; list parts below reorder level |
-| Package `garageflow_pkg` | Groups the procedures and functions above |
-| Triggers | Block use of an out-of-stock part; block closing a job with an unpaid balance; stop changes to a closed job; write changes to `AUDIT_LOG` |
-| Exceptions | `insufficient_stock`, `job_not_found`, `unpaid_balance` for clear error messages |
+[Drawing guide](docs/pipeline/DRAW_IT_YOURSELF.md). The student must draw and export the required diagram to `docs/pipeline/data_pipeline.png` and insert it on presentation slide 9. The image link should be added here once that actual diagram exists.
 
+## 9. Challenges and future work
 
-## 7. References (APA)
+**Challenges:** The source contained Chinese labels, repeated information, multi-value tool fields and different vehicle ID formats. English translation, staging checks, and six normalized business tables helped organize them. During database setup the CDB ARCHIVELOG command failed within the PDB; switching to CDB$ROOT resolved it. Existing role names and self-grant errors in Phase VI required SYSDBA verification. Python was missing on Windows, so TKPROF was run manually through Command Prompt to produce both real trace reports.
 
-National Institute of Statistics of Rwanda. (n.d.). *ICT, water, sanitation, energy, tourism and transport* [Statistical publications]. https://www.statistics.gov.rw/statistical-publications/ict-water-sanitation-energy-tourism-and-transport
+**Future work:** Add customers, work orders, mechanic assignments, spare-parts inventory, billing and payments as a separate extension. Add routine official holiday-calendar updates, stronger credential handling for deployed clients and comparable repeated performance tests. A web application can follow after the desktop app has been demonstrated.
 
-Oracle. (n.d.). PL/SQL triggers. In *Oracle Database PL/SQL language reference* (19c). https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/plsql-triggers.html
+## 10. Final presentation
 
-RTA Fleet. (n.d.). *Repair history by single vehicle* [Report documentation]. https://rtafleet.atlassian.net/wiki/x/LQAdsg
+[Presentation instructions](docs/presentation/README.md). The earlier proposal presentation is retained for reference. Export the final 10-slide deck using the required filename and put it in docs/presentation/. Email the final .pptx and GitHub link to eric.maniraguha@auca.ac.rw before the exam. Show the application live rather than a static picture. The final rehearsal includes the PDB name, procedure and function, denied action with audit log, role and SQL injection tests, innovation and your data pipeline.
 
-The New Times. (2026, January 21). *Vehicles registered in Rwanda pass 390,000*. https://www.newtimes.co.rw/article/32759/news/rwanda/vehicles-registered-in-rwanda-pass-390000
+## 11. References (APA)
 
-Kharazian, Z., Lindgren, T., Magnússon, S., Steinert, O., & Andersson Reyna, O. (2025). SCANIA Component X dataset: A real-world multivariate time series dataset for predictive maintenance. arXiv. https://arxiv.org/abs/2401.15199
+Zheng, Y.-J. (2026). *Chinese Vehicle Fleet Fault Association Dataset* (Version 1) [Data set]. Mendeley Data. https://doi.org/10.17632/r98g7g6k5t.1
 
-Zheng, Y.-J. (2026). Chinese Vehicle Fleet Fault Association Dataset (Version 1) [Data set]. Mendeley Data. https://doi.org/10.17632/r98g7g6k5t.1
+National Institute of Statistics of Rwanda. (n.d.). *ICT, water, sanitation, energy, tourism and transport*. https://www.statistics.gov.rw/statistical-publications/ict-water-sanitation-energy-tourism-and-transport
 
-## 8. Phase VI — Advanced Programming and Auditing
+Oracle. (2021). *Oracle Database PL/SQL language reference, 21c*. https://docs.oracle.com/en/database/oracle/oracle-database/21/lnpls/
 
-The implemented database uses the six tables created in Phase IV. Phase VI adds rules that restrict modifications to non-holiday weekends, statement-level attempt auditing, a compound trigger, role-based access, an injection-safe lookup and transaction tracing.
+Oracle. (2021). *Oracle Database security guide, 21c*. https://docs.oracle.com/en/database/oracle/oracle-database/21/dbseg/
 
-- [Phase VI overview and run order](README_PHASE_VI.md)
-- [Installation and trigger scripts](plsql/triggers/)
-- [Security scripts](security/phase6/)
-- [Tests and recorded evidence](tests/phase6/)
-- [SQL Trace and TKPROF instructions](trace/)
-- [Phase VI report (PDF)](docs/phase6_report.pdf)
-- [Screenshot checklist](screenshots/phase6/)
+Republic of Rwanda. (2017). *Presidential Order No. 54 of 2017 determining official public holidays*. Official Gazette No. 11. https://rwandalii.org/akn/rw/act/po/2017/54/eng%402017-03-13
 
-The reported weekday UPDATE denial and both actual TKPROF outputs are included. See [transaction A](trace/transaction_A.txt), [transaction B](trace/transaction_B.txt) and the [measured comparison](trace/comparison.md). The student will add the remaining Oracle screenshots; the report distinguishes measured evidence from expected behavior.
+## 12. Review status
+
+The raw data, Phase 0–VI code and actual TKPROF files are retained. The final README, corrected six-table ERD and design documentation, safer future PDB setup, app source and defence script are available. The student reported successful local application testing. The actual innovation screenshots, student-drawn pipeline PNG, final exported PowerPoint, correct employee/viewer evidence, and public access to the published Phase I diagram still need repository verification. Keep the exact English working CSV privately if you choose not to publish it; a new load requires that file.
+
+Never publish database passwords. The previous PDB setup script contained a literal password, so rotate any still-active exposed credential locally and avoid reusing it. Removing it from the latest file does not remove Git history.

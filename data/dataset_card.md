@@ -59,6 +59,9 @@ Negative numbers in `temp_trend_1h`, `temp_trend_24h` and `pressure_trend_1h` ar
 Rule: `fault_events.vehicle_id = vehicle_fleet.model_id + '_' + (N − 1 as 3 digits)`.
 I tested it: it matches all 29,431 events and all 936 vehicles, and no fault is dated before its vehicle was bought.
 
-## 5. English copies
+## 5. English working copy and scope
 
-The raw files have Chinese text. English copies are in `translated/` (`vehicle_fleet_en.csv`, `fault_events_en.csv`) with a translation list for each (`*_translation_map.csv`). Only text values were translated; all numbers and dates are unchanged. The translations are my own.
+The source CSV files are retained unchanged. Phase IV used a translated English fault-events CSV in SQL Developer. The original working file `fault_events_english.csv` must be copied from the student's PC to `data/processed/` before a new database can reproduce the same load. This repository audit did not find the English copy or translation map; do not claim they are committed until they are added. The final six-table design uses the event-file identifiers and selected fields; the fleet file is retained for research, not imported into separate fleet tables.
+
+Dataset source documentation describes a 2020–2023 collection period, while the CSV quality report includes event dates in 2024. Preserve the source dates and document this difference.
+

@@ -1,19 +1,21 @@
--- Project: GARAGEFLOW - VEHICLE REPAIR MANAGEMENT SYSTEM
--- Names: Bizimana Credo
--- ID: 20252SEN031
--- Group: I
-
-
-SHOW CON_NAME;
-
+-- GarageFlow - Vehicle Repair Management System
+-- Student: Bizimana Credo | Student ID: 20252SEN031 | Group: I
+-- NEW INSTALLATION ONLY: run as SYSDBA from CDB$ROOT using SQL*Plus.
+-- Do not recreate an already-working PDB. Adjust file locations for your installation.
+SET ECHO OFF
+SET VERIFY OFF
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SHOW CON_NAME
+ACCEPT GF_ADMIN_PASSWORD CHAR PROMPT 'Enter new strong admin password (no double quotes or ampersands): ' HIDE
 CREATE PLUGGABLE DATABASE i_20252sen031_credo_gf_db
-  ADMIN USER credo_admin
-  IDENTIFIED BY "credo"
+  ADMIN USER credo_admin IDENTIFIED BY "&GF_ADMIN_PASSWORD"
   FILE_NAME_CONVERT = (
     'C:\ORACLE\ORADATA\ORCL\PDBSEED\',
     'C:\ORACLE\ORADATA\ORCL\I_20252SEN031_CREDO_GF_DB\'
   );
-
+UNDEFINE GF_ADMIN_PASSWORD
 ALTER PLUGGABLE DATABASE i_20252sen031_credo_gf_db OPEN;
 ALTER PLUGGABLE DATABASE i_20252sen031_credo_gf_db SAVE STATE;
-SHOW PDBS;
+SHOW PDBS
+SET VERIFY ON
+WHENEVER SQLERROR CONTINUE

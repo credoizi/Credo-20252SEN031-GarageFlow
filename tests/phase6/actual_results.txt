@@ -1,41 +1,40 @@
-GarageFlow Phase VI - recorded execution excerpt
-Bizimana Credo (20252SEN031), Group I
+GarageFlow Phase VI actual evidence review
+Bizimana Credo | 20252SEN031 | Group I
 
-Source: SQL Developer output supplied by the student during troubleshooting.
-The successful administrator privilege grants were also reported by the student.
-The excerpt does not show the username or PDB and is not a replacement for a
-complete screenshot or execution log.
+Source: the user's uploaded GitHub screenshots and actual TKPROF files.
+PDB shown in available screenshots: I_20252SEN031_CREDO_GF_DB.
 
-Statement:
-UPDATE credo_admin.vehicle SET owner_type=owner_type WHERE 1=0
+03_rule_tests.png:
+Holiday INSERT denied | expected=-20101 | actual=-20101
+Denied row absent | expected=0 | actual=0
+Test data removed by rollback | expected=0 | actual=0
+Denied audit entries survived rollback | expected=22 | actual=22
+Allowed audit entries survived rollback | expected=4 | actual=4
+ALL RULE AND AUDIT TESTS PASSED; test date cleared.
 
-Actual output:
-SQL Error: ORA-20101: GarageFlow: UPDATE denied on VEHICLE. WEEKDAY (Monday-Friday). Changes allowed only on non-holiday weekends.
-ORA-06512: at "CREDO_ADMIN.PKG_GF_GUARD", line 60
-ORA-06512: at "CREDO_ADMIN.TRG_GF_VEHICLE_GUARD", line 9
-ORA-04088: error during execution of trigger 'CREDO_ADMIN.TRG_GF_VEHICLE_GUARD'
+04_sql_injection.png:
+Normal lookup | expected=1 | actual=1
+Injection test | expected=0 | actual=0
+PASS: SQL injection input did not alter the query.
 
-Expected and observed result: the weekday update is blocked by the custom
-trigger. This confirms one weekday denial. Full logs for the other test cases,
-including audit persistence and the weekend and holiday cases, must be supplied
-from the student's actual Oracle instance.
+05_rule_test.png:
+ORA-20101: GarageFlow: UPDATE denied on VEHICLE. WEEKDAY (Monday-Friday).
+Changes allowed only on non-holiday weekends.
 
-Actual TKPROF evidence (16 December 2026)
-Source: trace/transaction_A.txt and trace/transaction_B.txt, formatted by the
-student with Oracle 21c TKPROF.
+06_access_control.png is not a successful viewer test:
+USER is "CREDO_ADMIN", not "GF_VIEW_TEST"; update reports 0 rows updated
+and audit query returns 30. The owner has access. Retake correctly.
 
-Target UPDATE:
-A: 1 execution, 1 row, 0.13 s total elapsed, 0.03 s execute elapsed.
-B: 2 executions, 100 row updates (50 each), 0.24 s total elapsed,
-   0.05 s execute elapsed.
-Non-recursive overall totals:
-A: 11 calls, 0.00 s CPU, 0.18 s elapsed.
-B: 16 calls, 0.15 s CPU, 0.29 s elapsed.
-Recursive overall totals:
-A: 32 calls, 0.00 s CPU, 0.18 s elapsed.
-B: 144 calls, 0.05 s CPU, 0.67 s elapsed.
-Both: zero physical disk reads.
+Actual TKPROF evidence (16 December 2026):
+Target UPDATE A: 1 execution, 1 row, 0.13 s total elapsed, 0.03 s execute.
+Target UPDATE B: 2 executions, 100 row updates (50 each), 0.24 s total
+elapsed, 0.05 s execute.
+Non-recursive A: 11 calls, 0.00 s CPU, 0.18 s elapsed.
+Non-recursive B: 16 calls, 0.15 s CPU, 0.29 s elapsed.
+Recursive A: 32 calls, 0.00 s CPU, 0.18 s elapsed.
+Recursive B: 144 calls, 0.05 s CPU, 0.67 s elapsed.
+Both zero physical reads. B has two executions, not a single 100-row
+statement; times are rounded and workloads differ.
 
-The two real reports and measured comparison are included. B contains two
-executions, not one 100-row statement; time values are rounded. This evidence
-does not establish that the other required tests passed.
+Remaining evidence: correct employee/viewer logins and permission denial,
+full audit rows with user/date/table/operation/result, clear trigger status.
