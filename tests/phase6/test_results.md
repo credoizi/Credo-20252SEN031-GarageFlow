@@ -1,6 +1,6 @@
 # Expected vs. actual
 
-Status: one actual weekday denial supplied; other evidence has not been captured in this repository.
+Status: actual weekday denial and both TKPROF outputs supplied. Remaining test evidence and screenshots have not been captured in this repository.
 
 | Test | Expected | Actual |
 |---|---|---|
@@ -12,6 +12,6 @@ Status: one actual weekday denial supplied; other evidence has not been captured
 | SQL injection | Normal lookup correct; injection input 0 | Pending |
 | Employee role | Read permitted; no test-date or holiday DML privilege | Weekday rejection supplied; session identity and remaining privilege evidence not supplied |
 | Viewer role | Read allowed; UPDATE and audit access blocked | Pending |
-| SQL Trace / TKPROF | Two formatted outputs and actual comparison | Pending |
+| SQL Trace / TKPROF | Two formatted outputs and actual comparison | Captured: A = 1 row, B = 2 executions of 50 rows; actual comparison in [trace/comparison.md](../../trace/comparison.md) |
 
 Copy the actual results to actual_results.txt, record pass/fail based on real execution, and include screenshots. Do not mark a failed or unexecuted test as passed.

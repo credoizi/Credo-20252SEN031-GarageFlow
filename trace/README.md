@@ -27,6 +27,8 @@ Replace each FULL_PATH... with the trace path printed by Oracle. If tkprof is no
 
 ## Compare
 
+The two actual formatted outputs and measured [comparison](comparison.md) are included. They were generated on 16 December 2026. A recorded one target UPDATE, while B recorded two executions of 50 rows each. Use the instructions below if repeating the measurements.
+
 Keep both actual formatted text files in trace/. Find the OVERALL TOTALS FOR ALL NON-RECURSIVE STATEMENTS and OVERALL TOTALS FOR ALL RECURSIVE STATEMENTS sections. Record the Parse, Execute and Fetch counts, CPU seconds and elapsed seconds for both, in comparison.md. Explain the measured difference, taking account of the different number of rows, cache state and trigger/audit overhead. Do not invent figures. If Python is available, the optional compare_tkprof.py extracts these totals; otherwise fill them manually or provide both outputs for comparison.
 
 If an individual trace script fails, roll back, disable SQL trace, clear the test date, and close that connection. The simulated date must not remain active for normal operations.

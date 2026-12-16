@@ -20,4 +20,22 @@ trigger. This confirms one weekday denial. Full logs for the other test cases,
 including audit persistence and the weekend and holiday cases, must be supplied
 from the student's actual Oracle instance.
 
-No TKPROF results were available for this update.
+Actual TKPROF evidence (16 December 2026)
+Source: trace/transaction_A.txt and trace/transaction_B.txt, formatted by the
+student with Oracle 21c TKPROF.
+
+Target UPDATE:
+A: 1 execution, 1 row, 0.13 s total elapsed, 0.03 s execute elapsed.
+B: 2 executions, 100 row updates (50 each), 0.24 s total elapsed,
+   0.05 s execute elapsed.
+Non-recursive overall totals:
+A: 11 calls, 0.00 s CPU, 0.18 s elapsed.
+B: 16 calls, 0.15 s CPU, 0.29 s elapsed.
+Recursive overall totals:
+A: 32 calls, 0.00 s CPU, 0.18 s elapsed.
+B: 144 calls, 0.05 s CPU, 0.67 s elapsed.
+Both: zero physical disk reads.
+
+The two real reports and measured comparison are included. B contains two
+executions, not one 100-row statement; time values are rounded. This evidence
+does not establish that the other required tests passed.

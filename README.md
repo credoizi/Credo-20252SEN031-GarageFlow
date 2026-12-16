@@ -97,4 +97,4 @@ The implemented database uses the six tables created in Phase IV. Phase VI adds 
 - [Phase VI report (PDF)](docs/phase6_report.pdf)
 - [Screenshot checklist](screenshots/phase6/)
 
-The reported weekday UPDATE denial is recorded. The full Oracle screenshots and actual TKPROF outputs must still be captured on the database host; the report distinguishes measured evidence from expected behavior.
+The reported weekday UPDATE denial and both actual TKPROF outputs are included. See [transaction A](trace/transaction_A.txt), [transaction B](trace/transaction_B.txt) and the [measured comparison](trace/comparison.md). The student will add the remaining Oracle screenshots; the report distinguishes measured evidence from expected behavior.
