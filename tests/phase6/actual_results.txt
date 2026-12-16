@@ -1,0 +1,23 @@
+GarageFlow Phase VI - recorded execution excerpt
+Bizimana Credo (20252SEN031), Group I
+
+Source: SQL Developer output supplied by the student during troubleshooting.
+The successful administrator privilege grants were also reported by the student.
+The excerpt does not show the username or PDB and is not a replacement for a
+complete screenshot or execution log.
+
+Statement:
+UPDATE credo_admin.vehicle SET owner_type=owner_type WHERE 1=0
+
+Actual output:
+SQL Error: ORA-20101: GarageFlow: UPDATE denied on VEHICLE. WEEKDAY (Monday-Friday). Changes allowed only on non-holiday weekends.
+ORA-06512: at "CREDO_ADMIN.PKG_GF_GUARD", line 60
+ORA-06512: at "CREDO_ADMIN.TRG_GF_VEHICLE_GUARD", line 9
+ORA-04088: error during execution of trigger 'CREDO_ADMIN.TRG_GF_VEHICLE_GUARD'
+
+Expected and observed result: the weekday update is blocked by the custom
+trigger. This confirms one weekday denial. Full logs for the other test cases,
+including audit persistence and the weekend and holiday cases, must be supplied
+from the student's actual Oracle instance.
+
+No TKPROF results were available for this update.

@@ -84,3 +84,17 @@ The New Times. (2026, January 21). *Vehicles registered in Rwanda pass 390,000*.
 Kharazian, Z., Lindgren, T., Magnússon, S., Steinert, O., & Andersson Reyna, O. (2025). SCANIA Component X dataset: A real-world multivariate time series dataset for predictive maintenance. arXiv. https://arxiv.org/abs/2401.15199
 
 Zheng, Y.-J. (2026). Chinese Vehicle Fleet Fault Association Dataset (Version 1) [Data set]. Mendeley Data. https://doi.org/10.17632/r98g7g6k5t.1
+
+## 8. Phase VI — Advanced Programming and Auditing
+
+The implemented database uses the six tables created in Phase IV. Phase VI adds rules that restrict modifications to non-holiday weekends, statement-level attempt auditing, a compound trigger, role-based access, an injection-safe lookup and transaction tracing.
+
+- [Phase VI overview and run order](README_PHASE_VI.md)
+- [Installation and trigger scripts](plsql/triggers/)
+- [Security scripts](security/phase6/)
+- [Tests and recorded evidence](tests/phase6/)
+- [SQL Trace and TKPROF instructions](trace/)
+- [Phase VI report (PDF)](docs/phase6_report.pdf)
+- [Screenshot checklist](screenshots/phase6/)
+
+The reported weekday UPDATE denial is recorded. The full Oracle screenshots and actual TKPROF outputs must still be captured on the database host; the report distinguishes measured evidence from expected behavior.

@@ -1,0 +1,40 @@
+# GarageFlow - Phase VI: Advanced Programming and Auditing
+
+Name: Bizimana Credo
+Student ID: 20252SEN031
+Group: I
+PDB: I_20252SEN031_CREDO_GF_DB
+Schema: CREDO_ADMIN
+
+## What is included
+
+The six original Phase IV tables are protected. Phase VI adds HOLIDAYS and GF_AUDIT_LOG, five simple statement triggers and one compound trigger, a date rule function, an injection-safe lookup, a security and audit package, security roles, trace scripts, testing scripts, an implementation report and a screenshot checklist.
+
+Calendar restrictions apply to all six tables, including operations from existing Phase V procedures. Finish earlier data-loading and tests first. No original tables are dropped or recreated. The schema owner can simulate dates only in an individual test session; all simulated audit entries are marked Y.
+
+## Run order
+
+1. In SQL Developer, connect as CREDO_ADMIN to the GarageFlow PDB. Finish any pending work. Open the saved plsql/triggers/00_install_phase6.sql and press F5. If relative @@ paths do not work, run 00_install_all_in_one.sql instead, or execute 00_preflight.sql and individual scripts 01 through 09 in order. Verify 10 VALID PL/SQL objects and six ENABLED triggers.
+2. Run queries/phase6/02_holidays.sql. Run tests/phase6/01_rule_and_audit_tests.sql and queries/phase6/01_audit_log.sql. Run tests/phase6/02_injection_test.sql. Copy actual test output to tests/phase6/actual_results.txt and fill test_results.md.
+3. On the Windows Oracle host, open SQL*Plus as SYSDBA from CDB$ROOT (sqlplus / as sysdba). Execute security/phase6/01_sys_create_roles_users.sql using @ followed by the actual full saved path, in double quotes if necessary. Choose distinct strong passwords locally. Run this only once. If both users and roles already exist, run security/phase6/01b_sys_verify_and_grant.sql as SYSDBA instead; it repairs grants without recreating accounts or changing passwords.
+4. Back in CREDO_ADMIN, run security/phase6/02_owner_grant_privileges.sql. As SYSDBA from root, run security/phase6/03_sys_native_audit.sql once. The latter enables complementary auditing for failed DML.
+5. Create two SQL Developer connections GF_EMP_TEST and GF_VIEW_TEST, using the same host, port and PDB service as the owner. Run security/phase6/04_employee_test.sql and 05_viewer_test.sql respectively. Expected permission errors are intentional. As SYSDBA from root, run queries/phase6/03_native_audit_sys.sql. As owner run the custom audit query again.
+6. Use trace/00_trace_and_format.sql in a fresh CREDO_ADMIN SQL*Plus session on the Oracle host to run and format both traces without Python, or run the two trace scripts in separate SQL Developer sessions and format them manually. Instructions are in trace/README.md. Save the actual TKPROF text files and fill trace/comparison.md. Never invent the performance results.
+7. Save real screenshots in screenshots/phase6/ using the checklist. Review the reported troubleshooting feedback in docs/feedback.txt and add your actual personal observations. Update docs/phase6_report.pdf using the report builder: from the extracted folder run python -m pip install reportlab (if needed), then python docs/build_report.py. Alternatively copy the editable report text into Word, include your performance comparison, feedback and screenshots, then export as docs/phase6_report.pdf. The PDF is an implementation report with the available actual denial excerpt; additional execution evidence is still required.
+8. Merge the folders into your existing GitHub repository. Do not delete previously submitted phases. Commit after verifying the tests and report.
+
+## Expected results and evidence status
+
+One actual weekday UPDATE rejection (ORA-20101) has been supplied by the student; see tests/phase6/actual_results.txt. The full test logs and TKPROF measurements are not yet available. The following are expected results, not invented claims.
+
+- 21 WEEKDAY denials (18 coverage statements and three actual vehicle operations).
+- Four ALLOWED attempts on a non-holiday Saturday (one vehicle, two fault events, one two-row UPDATE).
+- One public-holiday Saturday INSERT denied.
+- 22 DENIED and four ALLOWED test audit records survive rollback, with no disposable business rows remaining.
+- SQL injection-like input returns zero; normal lookup returns the actual count.
+- Employee and viewer privileges are limited. Viewer UPDATE fails independently of the weekday rule.
+- TKPROF outputs and the report evidence must be produced on the student's Oracle installation.
+
+## Maintenance and safety
+
+The owner must maintain the official calendar monthly. At preparation time, January 2027 is upcoming; December 2026 dates are also seeded. Do not delete historical holidays. The audit table has one attempt per DML statement (not per affected row). ALLOWED is a calendar decision, not proof of commit or constraint success. The application log records statements that reach triggers; native Oracle auditing is complementary for failed statements rejected earlier. Owner and SYS are trusted administrators. No employee or viewer grants on HOLIDAYS, GF_AUDIT_LOG or PKG_GF_GUARD. After a test, clear the test date with EXEC pkg_gf_guard.clear_test_date; or close the worksheet session.
