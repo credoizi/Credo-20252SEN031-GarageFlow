@@ -1,7 +1,5 @@
 -- GarageFlow - Vehicle Repair Management System
 -- Student: Bizimana Credo | Student ID: 20252SEN031 | Group: I
--- Course: INSY 8311 - Database Development with PL/SQL
--- Phase VI - Advanced Programming and Auditing | Oracle 21c
 
 -- Run as CREDO_ADMIN in the GarageFlow PDB after roles exist.
 SHOW USER

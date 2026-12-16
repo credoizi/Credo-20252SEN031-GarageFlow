@@ -1,7 +1,5 @@
 -- GarageFlow - Vehicle Repair Management System
 -- Student: Bizimana Credo | Student ID: 20252SEN031 | Group: I
--- Course: INSY 8311 - Database Development with PL/SQL
--- Phase VI - Advanced Programming and Auditing | Oracle 21c
 
 -- Run ONCE as SYSDBA from root. Supplements trigger audit for failed DML.
 ALTER SESSION SET CONTAINER=I_20252SEN031_CREDO_GF_DB;
