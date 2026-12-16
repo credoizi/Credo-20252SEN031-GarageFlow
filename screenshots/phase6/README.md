@@ -1,6 +1,6 @@
 # Phase VI - Evidence checklist
 
-Capture the actual database output. Include SHOW CON_NAME or the visible GarageFlow PDB and account where possible.
+Capture the actual database output. Include SHOW CON_NAME or the visible GarageFlow PDB and account where possible. Run [00_capture_owner_tests.sql](../../tests/phase6/00_capture_owner_tests.sql) once as CREDO_ADMIN to collect evidence for screenshots 01–05.
 
 1. 01_triggers.png - plsql/triggers/09_verify_objects.sql: 10 VALID objects and six enabled triggers.
 2. 02_holidays.png - queries/phase6/02_holidays.sql: the upcoming public holidays.
