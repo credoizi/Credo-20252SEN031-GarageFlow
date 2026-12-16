@@ -27,3 +27,7 @@ The app is a client of the existing employee account, not an owner/SYS account. 
 - The matching GF_AUDIT_LOG row still needs to be captured as `screenshots/03_app_audit.png` using the [Phase VII evidence checklist](../screenshots/phase7/README.md).
 
 The two application EXECUTE grants, live fault retrieval and weekday denial have been demonstrated. Review the actual owner audit record before the defence.
+
+## Optional upgraded interface
+
+A [CRUD dashboard](dashboard/README.md) is included as a separate extension using the same Oracle PDB and restricted employee role. It adds live KPI cards, searchable records and vehicle/fault-event creation, editing and deletion. Use the dashboard's grant script and launcher for local testing. Existing screenshots demonstrate the original interface; validate the new dashboard on the Oracle PC before presenting it as tested.

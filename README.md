@@ -123,6 +123,7 @@ An employee can retrieve actual fault history, filter by vehicle ID, call the fa
 - [Innovation source and connection guide](innovation/README.md)
 - [Live fault history](innovation/screenshots/01_live_fault_history.png)
 - [Denied update](innovation/screenshots/02_denied_update.png)
+- [Upgraded CRUD dashboard (optional extension)](innovation/dashboard/README.md) — live overview, vehicle registration/update/deletion and fault record management; new local Windows/Oracle validation required. The original demonstrated app remains available.
 
 ## 8. Data pipeline
 
