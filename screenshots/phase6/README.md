@@ -10,4 +10,4 @@ Capture the actual database output. Include SHOW CON_NAME or the visible GarageF
 6. 06_access_control.png - security/phase6/04_employee_test.sql and 05_viewer_test.sql: employee restriction and missing viewer privilege. Use 06a/06b separately if needed; native audit can be added too.
 7. 07_performance.png - both actual TKPROF summary tables; use 07a/07b for separate files. Include their matching trace worksheet PDB evidence if possible.
 
-Save actual screenshots only, never credentials. The project owner must capture these on the Oracle installation; the report builder embeds screenshots from this directory. Extra screenshots are welcome.
+Save actual screenshots only, never credentials. The project owner must capture these on the Oracle installation; include the relevant screenshots in the final PDF report. Extra screenshots are welcome.
