@@ -5,7 +5,7 @@
 **Group:** I  
 **Course:** INSY 8311 - Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
-
+**PDB:** I_20252SEN031_CREDO_GF_DB
 **Database:** Oracle Database 21c, SQL Developer and SQL*Plus  
 
 ## 1. Problem and objectives
